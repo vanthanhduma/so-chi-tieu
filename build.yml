@@ -1,0 +1,38 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Fixed signing key (giu du lieu khi cap nhat app)
+        run: |
+          mkdir -p ~/.android
+          echo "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" | base64 -d > ~/.android/debug.keystore
+      - name: Create Capacitor project
+        run: |
+          mkdir -p app/www && cp index.html app/www/index.html
+          cd app
+          npm init -y
+          npm install @capacitor/core@8.6.3 @capacitor/cli@8.6.3 @capacitor/android@8.6.3 @capacitor/filesystem@8.1.6 @capacitor/local-notifications@8.3.1 @capacitor-mlkit/text-recognition@8.2.2
+          npx cap init "So chi tieu" com.sochitieu.app --web-dir www
+          npx cap add android
+          npx cap sync android
+          sed -i 's#>So chi tieu<#>Sổ chi tiêu<#g' android/app/src/main/res/values/strings.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA"/><uses-feature android:name="android.hardware.camera" android:required="false"/></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Build debug APK
+        run: cd app/android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: so-chi-tieu-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
