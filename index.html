@@ -297,7 +297,7 @@ function render2(){
  $("due").innerHTML=h;
  var alerts=[],month=today().slice(0,7),spent=0,hasToday=false,now=new Date();
  S.tx.forEach(function(t){if(t.date===today())hasToday=true;if(t.type==="out"&&t.date.slice(0,7)===month)spent+=t.amt});
- if(S.budget>0){var bp=spent/S.budget*100;if(bp>=100)alerts.push({type:"danger",title:spent>S.budget?"Đã vượt ngân sách tháng":"Đã dùng hết ngân sách tháng",text:"Đã chi "+money(spent)+" / "+money(S.budget)+" ("+Math.round(bp)+"%)."});else if(bp>=80)alerts.push({type:"",title:"Sắp chạm hạn mức tháng",text:"Đã dùng "+Math.round(bp)+"% ngân sách. Còn "+money(S.budget-spent)+"."})}
+ if(S.nf.bud!==false&&S.budget>0){var bp=spent/S.budget*100;if(bp>=100)alerts.push({type:"danger",title:spent>S.budget?"Đã vượt ngân sách tháng":"Đã dùng hết ngân sách tháng",text:"Đã chi "+money(spent)+" / "+money(S.budget)+" ("+Math.round(bp)+"%)."});else if(bp>=80)alerts.push({type:"",title:"Sắp chạm hạn mức tháng",text:"Đã dùng "+Math.round(bp)+"% ngân sách. Còn "+money(S.budget-spent)+"."})}
  S.goals.forEach(function(g){if(!(g.target>0))return;var gp=Math.round(g.saved/g.target*100);if(gp>=100)alerts.push({type:"good",title:"Đã đạt mục tiêu: "+esc(g.name),text:"Mày đã dành đủ "+money(g.target)+" cho mục tiêu này."});else if(gp>=80)alerts.push({type:"",title:"Mục tiêu sắp hoàn thành: "+esc(g.name),text:"Đã dành "+money(g.saved)+" / "+money(g.target)+". Còn "+money(g.target-g.saved)+"."})});
  if(S.nf.daily&&now.getHours()>=20&&!hasToday)alerts.push({type:"",title:"Chưa ghi chi tiêu hôm nay",text:"Nếu hôm nay có khoản chi, thêm vào để sổ không bị thiếu nhé."});
  $("alerts").innerHTML=alerts.slice(0,4).map(function(a){return'<div class="alert '+a.type+'"><b>'+a.title+'</b><div class="small">'+a.text+'</div></div>'}).join("");
