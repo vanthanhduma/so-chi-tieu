@@ -401,8 +401,9 @@ function parseReceipt(text){
  var lines=String(text||"").split(/\n+/).map(function(l){return l.trim()}).filter(Boolean),folded=lines.map(receiptFold),total=/\b(?:tong(?: cong| tien| thanh toan)?|thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|total|can tra|so tien(?: giao dich| chuyen| thanh toan)?|amount|transfer amount|transaction amount|tien chuyen|tien giao dich|giao dich thanh cong)\b/i;
  var blocked=/hotline|phone|dien thoai|so hoa don|so don|tham chieu|invoice|order|ma don|ma hoa don|ma giao dich|so the|so tai khoan|tai khoan|account|\bstk\b|reference|hinh thuc|phuong thuc|noi dung|thoi gian|\bdate\b|\btime\b|ngay giao dich|gio giao dich/i;
  var strong=/tong cong|tong tien|tong thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|transfer amount|transaction amount|giao dich thanh cong|transaction successful|transfer successful/i;
- var candidates=[],i,j,a,score,amt=0;
- for(i=0;i<lines.length;i++)if(total.test(folded[i])&&!blocked.test(folded[i])){
+ var candidates=[],i,j,a,score,amt=0,lm,bm;
+ for(i=0;i<lines.length;i++){
+  lm=total.exec(folded[i]);bm=blocked.exec(folded[i]);if(!lm||(bm&&bm.index<lm.index))continue;
   score=strong.test(folded[i])?6:4;
   for(j=i;j<Math.min(lines.length,i+3);j++){
    if(j>i&&blocked.test(folded[j]))break;
