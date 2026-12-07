@@ -387,25 +387,31 @@ function receiptDate(text){
  return vn?dateISO(vn[1]+"/"+vn[2]+"/"+vn[3]):""
 }
 function receiptAmounts(line){
- var clean=String(line).replace(/\b(?:20\d{2})[-/.]\d{1,2}[-/.]\d{1,2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?\b/g," ").replace(/\b\d{1,2}[\/.\-]\d{1,2}[\/.\-](?:\d{2}|\d{4})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?\b/g," ").replace(/\b(?:ng[àa]y\s*)?\d{1,2}\s*(?:thg|tháng)\s*\d{1,2}\s*(?:năm\s*)?\d{4}\b/gi," ");
- var re=/(?:\d{1,3}(?:[., ]\d{3})+|\d{4,})(?:\s*(?:đ|vnd))?/gi,m,out=[];
- while((m=re.exec(clean))){var n=toNum(m[0]);if(n>=1000&&n<=10000000000)out.push(n)}return out
+ var clean=String(line||"").replace(/[\u200b-\u200f\ufeff]/g,"").replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g," ").replace(/\b(?:20\d{2})[-/.]\d{1,2}[-/.]\d{1,2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?\b/g," ").replace(/\b\d{1,2}[\/.\-]\d{1,2}[\/.\-](?:\d{2}|\d{4})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?\b/g," ").replace(/\b(?:ng[àa]y\s*)?\d{1,2}\s*(?:thg|tháng)\s*\d{1,2}\s*(?:năm\s*)?\d{4}\b/gi," ").replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g," ");
+ var re=/(?:\d{1,3}(?:[., ]\d{3})+|\d{4,}|\d{1,3}(?=\s*(?:đ|₫|vnd|vnđ)(?![a-z])))(?:\s*(?:đ|₫|vnd|vnđ))?/gi,m,out=[];
+ while((m=re.exec(clean))){var raw=m[0].replace(/\s*(?:đ|₫|vnd|vnđ)\s*/gi,"").trim(),dec=raw.match(/^(.+)[.,](\d{2})$/);if(dec)raw=dec[1];var n=toNum(raw);if(n>=1&&n<=10000000000)out.push(n)}return out
 }
+function receiptFold(s){var x=String(s||"").replace(/[\u200b-\u200f\ufeff]/g," ").toLowerCase().replace(/[đ]/g,"d");try{x=x.normalize("NFD")}catch(e){}return x.replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
 function inferCat(text){
  var all=String(text||"").toLowerCase(),map=[["Ăn uống",/qu[áa]n|c[àa]\s*ph[êe]|cafe|coffee|nh[àa]\s*h[àa]ng|ph[ởo]|c[ơo]m|b[úu]n|tr[àa]\s*s[ữu]a|food|restaurant|pizza|burger/],["Đi lại",/grab|be\s|xanh\s*sm|taxi|xăng|petrol|b[ãa]i\s*xe|v[ée]\s*xe|gojek|g[ửu]i\s*xe/],["Sức khỏe",/nh[àa]\s*thu[ốo]c|pharmacy|b[ệe]nh\s*vi[ệe]n|ph[òo]ng\s*kh[áa]m|long\s*ch[âa]u|pharmacity/],["Nhà cửa",/ti[ềe]n\s*(đi[ệe]n|n[ưu][ớo]c)|internet|wifi|ch[ưu]ng\s*c[ưu]|ti[ềe]n\s*nh[àa]/],["Giải trí",/cinema|cgv|lotte|galaxy|karaoke|game|phim/],["Mua sắm",/si[êe]u\s*th[ịi]|mart|store|shop|winmart|co\.?op|bach\s*hoa|b[áa]ch\s*h[óo]a/]];
  for(var i=0;i<map.length;i++)if(map[i][1].test(all))return map[i][0];return "Khác"
 }
 function parseReceipt(text){
- var lines=String(text||"").split(/\n+/).map(function(l){return l.trim()}).filter(Boolean),total=/t[ổo]ng\s*(?:c[ộo]ng|ti[ềe]n|thanh\s*to[áa]n)|thanh\s*to[áa]n|ph[ảa]i\s*tr[ảa]|kh[áa]ch\s*tr[ảa]|đ[ãa]\s*thanh\s*to[áa]n|amount\s*due|grand\s*total|\btotal\b|c[ầa]n\s*tr[ảa]/i;
- var blocked=/hotline|phone|đi[ệe]n\s*tho[ạa]i|s[ốo]\s*(?:h[óo]a\s*đ[ơo]n|đ[ơo]n|tham\s*chi[ếe]u)|invoice|order\s*(?:no|id)|m[ãa]\s*(?:đ[ơo]n|h[óo]a\s*đ[ơo]n|giao\s*d[ịi]ch)|s[ốo]\s*th[ẻe]/i;
- var candidates=[],i,a,strong=/ph[ảa]i\s*tr[ảa]|kh[áa]ch\s*tr[ảa]|đ[ãa]\s*thanh\s*to[áa]n|amount\s*due|grand\s*total|thanh\s*to[áa]n|\btotal\b/i;
- for(i=0;i<lines.length;i++)if(total.test(lines[i])&&!/h[ìi]nh th[ứu]c|ph[ưu][ơo]ng th[ứu]c/i.test(lines[i])){
-  a=receiptAmounts(lines[i]);if(!a.length&&i+1<lines.length)a=receiptAmounts(lines[i+1]);
-  if(a.length)candidates.push({amount:a[a.length-1],score:strong.test(lines[i])?2:1,index:i});
+ var lines=String(text||"").split(/\n+/).map(function(l){return l.trim()}).filter(Boolean),folded=lines.map(receiptFold),total=/\b(?:tong(?: cong| tien| thanh toan)?|thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|total|can tra|so tien(?: giao dich| chuyen| thanh toan)?|amount|transfer amount|transaction amount|tien chuyen|tien giao dich)\b/i;
+ var blocked=/hotline|phone|dien thoai|so hoa don|so don|tham chieu|invoice|order|ma don|ma hoa don|ma giao dich|so the|so tai khoan|tai khoan|account|\bstk\b|reference|hinh thuc|phuong thuc|\bdate\b|\btime\b|ngay giao dich|gio giao dich/i;
+ var strong=/tong cong|tong tien|tong thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|transfer amount|transaction amount/i;
+ var candidates=[],i,j,a,score,amt=0;
+ for(i=0;i<lines.length;i++)if(total.test(folded[i])&&!blocked.test(folded[i])){
+  score=strong.test(folded[i])?6:4;
+  for(j=i;j<Math.min(lines.length,i+3);j++){
+   if(j>i&&blocked.test(folded[j]))break;
+   a=receiptAmounts(lines[j]);if(!a.length)continue;
+   candidates.push({amount:j===i&&strong.test(folded[i])?a[a.length-1]:a[0],score:score-(j-i),index:i});break
+  }
  }
- var amt=0;if(candidates.length){candidates.sort(function(x,y){return y.score-x.score||y.index-x.index});amt=candidates[0].amount}
+ if(candidates.length){candidates.sort(function(x,y){return y.score-x.score||y.index-x.index});amt=candidates[0].amount}
  else{
-  var all=[];for(i=0;i<lines.length;i++)if(!blocked.test(lines[i])&&!/ng[àa]y|date|gi[ờo]|time/i.test(lines[i]))all=all.concat(receiptAmounts(lines[i]));
+  var all=[];for(i=0;i<lines.length;i++)if(!blocked.test(folded[i])&&!/ngay|date|gio|time/i.test(folded[i]))all=all.concat(receiptAmounts(lines[i]));
   if(all.length===1)amt=all[0]
  }
  var note="";for(i=0;i<lines.length;i++)if(/[A-Za-zÀ-ỹ]{3,}/.test(lines[i])&&!total.test(lines[i])&&!blocked.test(lines[i])&&!receiptDate(lines[i])){note=lines[i].slice(0,60);break}
@@ -540,6 +546,11 @@ $("rs").onclick=function(){var o;try{o=JSON.parse($("bkt").value)}catch(e){}
 $("date").value=today();setCats();$("rc").innerHTML=CO.map(function(c){return"<option>"+c+"</option>"}).join("");$("budget").value=S.budget||"";$("keepPhoto").checked=S.keepPhoto!==false;$("photoHint").textContent=photoHintText();$("keepPhoto").onchange=function(){S.keepPhoto=$("keepPhoto").checked;$("photoHint").textContent=photoHintText();save()};runRec();render();$("msg").textContent=isNative()?"Bản APK: ảnh tự đọc offline; kiểm tra lại rồi lưu. Dữ liệu lưu trong máy.":"Bản web: ảnh tự đọc nếu có hỗ trợ OCR.";
 if(isNative()){plug("Filesystem").readFile({path:"data.json",directory:"DATA",encoding:"utf8"}).then(function(r){var q=JSON.parse(r.data);if(q&&q.tx&&(q.ts||0)>(S.ts||0)){S=q;S.rec=S.rec||[];S.goals=S.goals||[];S.nf=S.nf||{daily:false,bud:true};if(S.photoPolicyV!==1){S.keepPhoto=false;S.photoPolicyV=1;save()}if(typeof S.keepPhoto==="undefined")S.keepPhoto=false;$("keepPhoto").checked=S.keepPhoto;$("photoHint").textContent=photoHintText();$("budget").value=S.budget||"";render()}}).catch(function(){fileSave()})}
 nrender();if(isNative())syncNotifs();
+if(new URLSearchParams(location.search).get("ocrtest")==="1"){
+ var testPanel=document.createElement("section");testPanel.id="ocr-test-panel";testPanel.style.cssText="position:fixed;z-index:100;top:10px;left:10px;right:10px;max-width:540px;margin:0 auto;max-height:42vh;overflow:auto;box-shadow:0 8px 36px rgba(0,0,0,.35);border:2px solid var(--acc)";
+ testPanel.innerHTML='<h2>Thử phần nhận diện số tiền</h2><div class="small">Dán chữ OCR vào đây để xem app bắt số tiền nào. Có thể sửa nội dung mẫu bên dưới.</div><textarea id="ocr-test-text" style="min-height:110px;margin-top:8px">GIAO DỊCH THÀNH CÔNG\nSố tiền\n150.000 ₫\nPhí giao dịch\n0 ₫\nThời gian\n07/12/2026 19:30</textarea><button id="ocr-test-run" style="width:100%;margin-top:8px">Phân tích</button><div id="ocr-test-result" class="small" style="margin-top:8px"></div>';
+ document.body.appendChild(testPanel);$("ocr-test-run").onclick=function(){var d=parseReceipt($("ocr-test-text").value);$("ocr-test-result").textContent=d.amount?"Nhận diện: "+d.amount.toLocaleString("vi-VN")+" ₫ · Ngày: "+(d.date||"không thấy")+" · Nhóm: "+d.cat:"Chưa tìm thấy số tiền. Hãy kiểm tra lại chữ OCR đã dán."}
+}
 })();
 </script>
 </body>
