@@ -288,7 +288,7 @@ function runRec(){var n=today(),nm=n.slice(0,7),nd=+n.slice(8),ch=false;
   while(ym(d)<=nm){var k=ym(d);
    if(r.done.indexOf(k)<0&&(k<nm||nd>=r.day)){S.tx.push({id:Date.now()+Math.floor(Math.random()*1e6),type:"out",amt:r.amt,cat:r.cat,date:k+"-"+("0"+r.day).slice(-2),note:r.name+" (định kỳ)",img:""});r.done.push(k);ch=true}
    d=new Date(d.getFullYear(),d.getMonth()+1,1)}});
- if(ch){save();checkBudget({type:"out",date:today()})}}
+ if(ch)save()}
 function showAI(){$("ai").style.display=(AI&&img)?"block":"none";if(!img)$("scan").textContent="";else if(!AI)$("scan").textContent="Bản web chưa hỗ trợ đọc ảnh. Hãy tự nhập số tiền; ảnh sai thì bấm Bỏ ảnh này."}
 function render2(){
  var nm=today().slice(0,7),nd=+today().slice(8),h="";
@@ -503,7 +503,7 @@ $("due").onclick=function(e){var p=e.target.getAttribute("data-pay");if(!p)retur
 $("radd").onclick=function(){var n=$("rn").value.trim(),a=parseFloat($("ra").value),d=Math.round(parseFloat($("rd").value)),m=$("rmsg");
  if(!n||!(a>0)||!(d>=1&&d<=28)){m.textContent="Nhập tên, số tiền và ngày từ 1 đến 28.";return}
  S.rec.push({id:Date.now(),name:n,amt:a,cat:$("rc").value,day:d,mode:$("rm").value,start:today().slice(0,7),done:[]});
- $("rn").value="";$("ra").value="";$("rd").value="";m.textContent="Đã thêm.";runRec();save();render();syncNotifs($("rm").value==="remind")};
+ $("rn").value="";$("ra").value="";$("rd").value="";m.textContent="Đã thêm.";runRec();save();render();checkBudget({type:"out",date:today()});syncNotifs($("rm").value==="remind")};
 $("gadd").onclick=function(){var n=$("gn").value.trim(),t=parseFloat($("gt").value);if(!n||!(t>0))return;S.goals.push({id:Date.now(),name:n,target:t,saved:0});$("gn").value="";$("gt").value="";save();render()};
 $("t-plan").onclick=function(e){var g=function(a){return e.target.getAttribute(a)};
  if(g("data-rr")){S.rec=S.rec.filter(function(x){return String(x.id)!==g("data-rr")});save();render();syncNotifs()}
@@ -517,7 +517,7 @@ function nrender(){var st=$("nstat"),L=LN();$("ndaily").checked=!!S.nf.daily;$("
  L.checkPermissions().then(function(r){var ok=r.display==="granted";st.textContent=ok?"Thông báo đã bật.":"Thông báo chưa bật. Bấm nút bên dưới để cho phép.";$("nen").style.display=ok?"none":"block"}).catch(function(){})}
 function syncNotifs(request){var L=LN();if(!L)return Promise.resolve(false);
  return ensurePerm(request===true).then(function(ok){if(!ok){nrender();return false}
-  return L.getPending().then(function(p){return p.notifications&&p.notifications.length?L.cancel({notifications:p.notifications.map(function(n){return{id:n.id}})}):0}).then(function(){
+  return L.getPending().then(function(p){var pending=p.notifications||[],cancel=pending.filter(function(n){var id=+n.id;return id===1||(id>=1000&&id!==2)||(id===2&&S.nf.bud===false)});return cancel.length?L.cancel({notifications:cancel.map(function(n){return{id:n.id}})}):0}).then(function(){
    var ns=[];
    S.rec.forEach(function(r){if(r.mode==="remind")ns.push({id:nid(r),title:"Đến hạn: "+r.name,body:"Số tiền "+money(r.amt)+". Mở app để xác nhận đã trả.",schedule:{on:{day:r.day,hour:8,minute:0},allowWhileIdle:true}})});
    if(S.nf.daily)ns.push({id:1,title:"Ghi chi tiêu hôm nay",body:"Bạn đã ghi các khoản chi hôm nay chưa?",schedule:{on:{hour:20,minute:0},allowWhileIdle:true}});
