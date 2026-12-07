@@ -93,6 +93,29 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* Mobile-first clarity updates */
 .add-card{padding:16px}.add-head{margin:0 2px 14px}.eyebrow{display:block;color:var(--acc);font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:2px}.add-head h2{font-size:22px;margin:0 0 2px}.add-head p{margin:0}.receipt-box{padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--soft);margin:10px 0 14px}.receipt-title{font-weight:800;font-size:15px}.receipt-copy{margin:2px 0 10px}.receipt-actions .pick{min-height:58px;padding:12px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}.receipt-actions .pick.primary-pick{background:var(--acc);border-color:var(--acc);color:var(--accink)}.photo-options{margin-top:8px}.photo-options summary{font-size:13px;color:var(--mute);padding:8px 0;cursor:pointer}.photo-options[open]{background:var(--card);border-radius:12px;padding:0 10px 8px}.photo-options .chk{font-size:14px;margin:0}.photo-hint{margin:2px 0 0}.form-fields .bigin{font-size:32px;min-height:72px;background:var(--card);border:2px solid var(--line)}.form-fields .bigin:focus{border-color:var(--acc)}.amount-note{margin:4px 0 0}.save-sticky{position:sticky;bottom:82px;background:var(--card);padding-top:10px;z-index:9}.save-sticky .primary{margin-top:0}.save-sticky p{margin:6px 0 0}.welcome .welcome-action{margin-top:12px;background:var(--card);color:var(--acc);border:1px solid var(--acc);font-size:14px}.yearly-details{margin:0 0 14px}.yearly-details>summary{list-style:none;cursor:pointer;background:var(--card);border-radius:18px;padding:15px 16px;font-weight:700;box-shadow:0 1px 2px rgba(10,50,35,.05),0 12px 30px rgba(10,50,35,.06)}.yearly-details>summary::-webkit-details-marker{display:none}.yearly-details>summary:after{content:"⌄";float:right;color:var(--mute);font-size:18px}.yearly-details[open]>summary{margin-bottom:10px}.yearly-details[open]>summary:after{content:"⌃"}.yearly-details section{margin-bottom:10px}
+/* Gọn hơn trên điện thoại; vùng nội dung tự cuộn phía trên thanh điều hướng cố định. */
+@media(max-width:480px){
+ body{overflow-x:hidden}
+ main{padding:12px 12px calc(104px + env(safe-area-inset-bottom,0px))}
+ h1{font-size:22px;margin-bottom:0}
+ h2{margin-bottom:8px}
+ section{padding:14px;border-radius:18px;margin-bottom:10px}
+ .mon{margin:6px 0 10px}
+ .mon button{width:36px;height:36px}
+ .hero .big{font-size:32px}
+ .grid{gap:8px;margin-top:8px}
+ .due{margin-bottom:8px;padding:10px 12px}
+ .yearly-details>summary{padding:13px 14px}
+ .goal-form{display:grid;grid-template-columns:1fr;gap:8px}
+ .alert{padding:10px 12px}
+ nav{padding-top:6px}
+}
+.goal-form{display:grid;gap:8px}
+.alert{border:1px solid var(--line);border-left:4px solid #f59e0b;border-radius:14px;background:var(--card);padding:12px 14px;margin:0 0 8px}
+.alert b{display:block;margin-bottom:2px}
+.alert.danger{border-left-color:var(--out)}
+.alert.good{border-left-color:var(--acc)}
+#hgoals .cat{margin:10px 0}
 </style>
 </head>
 <body>
@@ -101,7 +124,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="mon" id="mon"><button id="pm" aria-label="Tháng trước">‹</button><b id="mlabel"></b><button id="nm" aria-label="Tháng sau">›</button></div>
 
 <div class="tab on" id="t-home">
-<div id="due"></div><div id="welcome"></div>
+<div id="due"></div><div id="alerts" aria-live="polite"></div><div id="welcome"></div>
 <section class="hero"><div class="small">Đã chi tháng này</div><div class="big" id="sOut">0 đ</div>
 <div class="grid"><div><div class="small">Thu</div><b id="sIn">0 đ</b></div><div><div class="small">Còn lại</div><b id="sBal">0 đ</b></div></div></section>
 <section><h2>Ngân sách tháng</h2><div class="bar" id="bbar"><i style="width:0"></i></div><div class="small" id="btxt">Chưa đặt ngân sách.</div></section>
@@ -142,14 +165,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <div class="tab" id="t-plan">
 <section><h2>Ngân sách tháng</h2><div class="row"><input id="budget" type="number" inputmode="numeric" min="0" placeholder="Hạn mức chi mỗi tháng (đ)"><button id="sb" style="flex:0 0 auto">Lưu</button></div>
-<p class="small">Thanh tiến độ hiện ở Tổng quan. App báo khi chi đạt 80% và 100%.</p></section>
+<p class="small">Tiến độ hiện ở Tổng quan. App nhắc khi gần chạm hoặc vượt hạn mức; APK có thể gửi thông báo nổi.</p></section>
 <section><h2>Khoản định kỳ và hóa đơn</h2>
 <div class="row"><input id="rn" placeholder="Tên (vd: Tiền nhà)"><input id="ra" type="number" inputmode="numeric" min="0" placeholder="Số tiền (đ)"></div>
 <div class="row" style="margin-top:8px"><select id="rc"></select><input id="rd" type="number" min="1" max="28" placeholder="Ngày (1-28)"></div>
 <div class="row" style="margin-top:8px"><select id="rm"><option value="auto">Tự ghi mỗi tháng</option><option value="remind">Chỉ nhắc, tôi tự xác nhận</option></select><button id="radd" style="flex:0 0 auto">Thêm</button></div>
 <p class="small" id="rmsg" role="status"></p><div id="rlist"></div></section>
 <section><h2>Mục tiêu tiết kiệm</h2>
-<div class="row"><input id="gn" placeholder="Mục tiêu (vd: Mua laptop)"><input id="gt" type="number" inputmode="numeric" min="0" placeholder="Cần bao nhiêu (đ)"></div>
+<div class="goal-form"><input id="gn" placeholder="Tên mục tiêu (vd: Mua laptop)"><input id="gt" type="number" inputmode="numeric" min="0" placeholder="Số tiền cần đạt (đ)"></div>
 <div style="margin-top:8px"><button id="gadd" style="width:100%">Thêm mục tiêu</button></div>
 <p class="small">Mỗi lần nạp tiền, app tự ghi một khoản chi "Tiết kiệm" vào Giao dịch.</p><div id="glist"></div></section>
 </div>
@@ -271,7 +294,14 @@ function render2(){
  var nm=today().slice(0,7),nd=+today().slice(8),h="";
  S.rec.forEach(function(r){if(r.mode==="remind"&&r.done.indexOf(nm)<0&&r.day-nd<=5)
   h+='<div class="due"><span><b>'+esc(r.name)+'</b> '+money(r.amt)+'<div class="small">'+(r.day<nd?"Quá hạn, hạn ngày ":"Hạn ngày ")+r.day+'</div></span><button data-pay="'+r.id+'">Đã trả</button></div>'});
- $("due").innerHTML=h;var dn=(h.match(/class="due"/g)||[]).length,bg=$("bdgHome");bg.textContent=dn;bg.style.display=dn?"flex":"none";
+ $("due").innerHTML=h;
+ var alerts=[],month=today().slice(0,7),spent=0,hasToday=false,now=new Date();
+ S.tx.forEach(function(t){if(t.date===today())hasToday=true;if(t.type==="out"&&t.date.slice(0,7)===month)spent+=t.amt});
+ if(S.budget>0){var bp=spent/S.budget*100;if(bp>=100)alerts.push({type:"danger",title:spent>S.budget?"Đã vượt ngân sách tháng":"Đã dùng hết ngân sách tháng",text:"Đã chi "+money(spent)+" / "+money(S.budget)+" ("+Math.round(bp)+"%)."});else if(bp>=80)alerts.push({type:"",title:"Sắp chạm hạn mức tháng",text:"Đã dùng "+Math.round(bp)+"% ngân sách. Còn "+money(S.budget-spent)+"."})}
+ S.goals.forEach(function(g){if(!(g.target>0))return;var gp=Math.round(g.saved/g.target*100);if(gp>=100)alerts.push({type:"good",title:"Đã đạt mục tiêu: "+esc(g.name),text:"Mày đã dành đủ "+money(g.target)+" cho mục tiêu này."});else if(gp>=80)alerts.push({type:"",title:"Mục tiêu sắp hoàn thành: "+esc(g.name),text:"Đã dành "+money(g.saved)+" / "+money(g.target)+". Còn "+money(g.target-g.saved)+"."})});
+ if(S.nf.daily&&now.getHours()>=20&&!hasToday)alerts.push({type:"",title:"Chưa ghi chi tiêu hôm nay",text:"Nếu hôm nay có khoản chi, thêm vào để sổ không bị thiếu nhé."});
+ $("alerts").innerHTML=alerts.slice(0,4).map(function(a){return'<div class="alert '+a.type+'"><b>'+a.title+'</b><div class="small">'+a.text+'</div></div>'}).join("");
+ var dn=(h.match(/class="due"/g)||[]).length,bg=$("bdgHome"),count=dn+alerts.length;bg.textContent=count;bg.style.display=count?"flex":"none";
  var y=cur.slice(0,4),mo=[],mi=[],yc={},O=0,I=0,k;
  for(k=0;k<12;k++){mo[k]=0;mi[k]=0}
  S.tx.forEach(function(t){if(t.date.slice(0,4)!==y)return;var k=+t.date.slice(5,7)-1;
@@ -295,7 +325,8 @@ function tab(n){
   render();window.scrollTo(0,0);
 }
 document.querySelector("nav").onclick=function(e){var b=e.target.closest("button"),t=b&&b.getAttribute("data-t");if(t)tab(t)};
-$("welcome").onclick=function(e){if(e.target.closest("[data-open-add]"))tab("add")};;
+$("welcome").onclick=function(e){if(e.target.closest("[data-open-add]"))tab("add")};
+$("hgoals").onclick=function(e){if(e.target.closest("[data-open-plan]"))tab("plan")};
 $("pm").onclick=function(){shift(-1)};$("nm").onclick=function(){shift(1)};
 $("ty-out").onclick=function(){type="out";$("ty-out").className="on";$("ty-in").className="";setCats()};
 $("ty-in").onclick=function(){type="in";$("ty-in").className="on";$("ty-out").className="";setCats()};
@@ -523,7 +554,7 @@ function render3(){
  m.forEach(function(t){if(t.type==="out")o+=t.amt;else i+=t.amt});
  $("lsum").textContent=m.length+" giao dịch · Chi "+money(o)+" · Thu "+money(i);
  $("welcome").innerHTML=S.tx.length?"":'<div class="welcome"><b>Chào mừng!</b><div class="small">Chụp bill, app tự điền số tiền và ngày để mày kiểm tra.</div><button type="button" class="welcome-action" data-open-add>＋ Thêm giao dịch</button></div>';
- $("hgoals").innerHTML=S.goals.length?S.goals.slice(0,3).map(function(g){var p=Math.min(100,Math.round(g.saved/g.target*100));return'<div class="cat"><div class="t"><span>🎯 '+esc(g.name)+'</span><b>'+p+'%</b></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="small">'+money(g.saved)+' / '+money(g.target)+'</div></div>'}).join(""):'<p class="empty">Chưa có mục tiêu. Tạo ở tab Kế hoạch.</p>';
+ $("hgoals").innerHTML=S.goals.length?S.goals.slice(0,3).map(function(g){var p=Math.min(100,Math.round(g.saved/g.target*100));return'<div class="cat"><div class="t"><b>🎯 '+esc(g.name)+'</b><b>'+p+'%</b></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="small">Đã dành '+money(g.saved)+' · Còn '+money(Math.max(0,g.target-g.saved))+'</div></div>'}).join("")+'<button class="ghost" data-open-plan style="width:100%;margin-top:4px">Quản lý mục tiêu</button>':'<p class="empty">Chưa có mục tiêu tiết kiệm.</p><button class="ghost" data-open-plan style="width:100%;margin-top:8px">＋ Tạo mục tiêu</button>';
  var ph=0,phBytes=0,phUnknown=0,kb=Math.round(JSON.stringify(S).length/1024);
  var cloudPhotos=0;S.tx.forEach(function(t){if(t.file||t.img||t.pid||t.remotePhoto){ph++;if(t.remotePhoto)cloudPhotos++;if(t.pbytes>0)phBytes+=t.pbytes;else phUnknown++}});
  $("stats").innerHTML='<div class="stat"><b>'+S.tx.length+'</b><span>Giao dịch</span></div><div class="stat"><b>'+ph+'</b><span>Ảnh</span></div><div class="stat"><b>'+kb+' KB</b><span>Dữ liệu</span></div>';
