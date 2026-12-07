@@ -90,6 +90,9 @@ nav button.fab span{width:54px;height:54px;margin-top:-28px;border-radius:50%;ba
 nav button.fab{color:var(--mute)}
 .bdg{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 10px/1 inherit;font-style:normal;align-items:center;justify-content:center}
 button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Mobile-first clarity updates */
+.add-card{padding:16px}.add-head{margin:0 2px 14px}.eyebrow{display:block;color:var(--acc);font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:2px}.add-head h2{font-size:22px;margin:0 0 2px}.add-head p{margin:0}.receipt-box{padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--soft);margin:10px 0 14px}.receipt-title{font-weight:800;font-size:15px}.receipt-copy{margin:2px 0 10px}.receipt-actions .pick{min-height:58px;padding:12px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}.receipt-actions .pick.primary-pick{background:var(--acc);border-color:var(--acc);color:var(--accink)}.photo-options{margin-top:8px}.photo-options summary{font-size:13px;color:var(--mute);padding:8px 0;cursor:pointer}.photo-options[open]{background:var(--card);border-radius:12px;padding:0 10px 8px}.photo-options .chk{font-size:14px;margin:0}.photo-hint{margin:2px 0 0}.form-fields .bigin{font-size:32px;min-height:72px;background:var(--card);border:2px solid var(--line)}.form-fields .bigin:focus{border-color:var(--acc)}.amount-note{margin:4px 0 0}.save-sticky{position:sticky;bottom:82px;background:var(--card);padding-top:10px;z-index:9}.save-sticky .primary{margin-top:0}.save-sticky p{margin:6px 0 0}.welcome .welcome-action{margin-top:12px;background:var(--card);color:var(--acc);border:1px solid var(--acc);font-size:14px}.yearly-details{margin:0 0 14px}.yearly-details>summary{list-style:none;cursor:pointer;background:var(--card);border-radius:18px;padding:15px 16px;font-weight:700;box-shadow:0 1px 2px rgba(10,50,35,.05),0 12px 30px rgba(10,50,35,.06)}.yearly-details>summary::-webkit-details-marker{display:none}.yearly-details>summary:after{content:"⌄";float:right;color:var(--mute);font-size:18px}.yearly-details[open]>summary{margin-bottom:10px}.yearly-details[open]>summary:after{content:"⌃"}.yearly-details section{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -104,9 +107,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section><h2>Ngân sách tháng</h2><div class="bar" id="bbar"><i style="width:0"></i></div><div class="small" id="btxt">Chưa đặt ngân sách.</div></section>
 <section><h2>Chi theo danh mục</h2><div id="cats"></div></section>
 <section><h2>Mục tiêu tiết kiệm</h2><div id="hgoals"></div></section>
+<details class="yearly-details"><summary>📊 Thống kê cả năm</summary>
 <section><h2 id="rt">Thu chi cả năm</h2><div class="leg"><span class="out">■ Chi</span><span class="in">■ Thu</span></div><div class="cols" id="chart"></div>
 <div class="grid"><div><div class="small">Tổng chi năm</div><b class="out" id="yo">0 đ</b></div><div><div class="small">Tổng thu năm</div><b class="in" id="yi">0 đ</b></div><div><div class="small">Chi trung bình mỗi tháng</div><b id="ya">0 đ</b></div><div><div class="small">Tháng chi nhiều nhất</div><b id="ym">-</b></div></div></section>
 <section><h2>Chi theo danh mục cả năm</h2><div id="ycats"></div></section>
+</details>
 </div>
 
 <div class="tab" id="t-list">
@@ -116,21 +121,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="small" style="text-align:center">Bấm vào một giao dịch để sửa hoặc xóa.</p>
 </div>
 
-<div class="tab" id="t-add"><section>
+<div class="tab" id="t-add"><section class="add-card">
+<div class="add-head"><span class="eyebrow">THÊM GIAO DỊCH</span><h2>Thêm giao dịch</h2><p class="small">Chụp bill, app tự điền. Kiểm tra lại trước khi lưu.</p></div>
 <div class="seg"><button id="ty-out" class="on">Chi</button><button id="ty-in">Thu</button></div>
-<div class="lbl">Số tiền (đ)</div><input id="amt" class="bigin" type="number" inputmode="numeric" min="0" placeholder="0">
+<div class="receipt-box">
+<div class="receipt-title">Đọc bill tự động</div><p class="small receipt-copy">Chọn ảnh rõ để app đọc tiền và ngày.</p>
+<div class="row receipt-actions"><label class="pick primary-pick"><span>📷 Chụp bill</span><input id="photo" type="file" accept="image/*" capture="environment"></label><label class="pick"><span>🖼️ Chọn ảnh</span><input id="photo2" type="file" accept="image/*"></label></div>
+<details class="photo-options"><summary>Tùy chọn ảnh</summary><label class="chk"><input type="checkbox" id="keepPhoto">Giữ ảnh sau khi lưu</label></details>
+<p class="small photo-hint" id="photoHint"></p><div class="prev" id="prev"></div>
+<button class="ai" id="ai" style="display:none">🔍 Đọc lại ảnh</button><div class="small" id="scan" role="status" style="margin-top:8px"></div>
+</div>
+<div class="form-fields">
+<div class="lbl">Số tiền (đ)</div><input id="amt" class="bigin" type="number" inputmode="numeric" min="0" placeholder="0"><p class="small amount-note">Sửa lại nếu app đọc chưa đúng.</p>
+<div class="lbl">Ngày giao dịch</div><input id="date" type="date">
 <div class="lbl">Danh mục</div><div class="cchips" id="cchips"></div><select id="cat" style="display:none"></select>
-<div class="lbl">Ngày</div><input id="date" type="date">
 <div class="lbl">Ghi chú</div><textarea id="note" placeholder="Mua gì, ở đâu, với ai..."></textarea>
-<div class="lbl">Ảnh hóa đơn (tự đọc số tiền)</div>
-<div class="row"><label class="pick"><span>📷 Chụp ảnh</span><input id="photo" type="file" accept="image/*" capture="environment"></label><label class="pick"><span>🖼️ Thư viện</span><input id="photo2" type="file" accept="image/*"></label></div>
-<label class="chk"><input type="checkbox" id="keepPhoto">Giữ ảnh đính kèm sau khi lưu (tùy chọn)</label>
-<p class="small" id="photoHint" style="margin:6px 0 0"></p>
-<div class="prev" id="prev"></div>
-<button class="ai" id="ai" style="display:none">🔍 Đọc lại ảnh</button>
-<div class="small" id="scan" role="status" style="margin-top:8px"></div>
-<button class="primary" id="save">Lưu giao dịch</button>
-<p class="small" id="msg" role="status" style="margin:10px 0 0"></p>
+</div>
+<div class="save-sticky"><button class="primary" id="save">Lưu giao dịch</button><p class="small" id="msg" role="status"></p></div>
 </section></div>
 
 <div class="tab" id="t-plan">
@@ -288,6 +295,7 @@ function tab(n){
   render();window.scrollTo(0,0);
 }
 document.querySelector("nav").onclick=function(e){var b=e.target.closest("button"),t=b&&b.getAttribute("data-t");if(t)tab(t)};
+$("welcome").onclick=function(e){if(e.target.closest("[data-open-add]"))tab("add")};;
 $("pm").onclick=function(){shift(-1)};$("nm").onclick=function(){shift(1)};
 $("ty-out").onclick=function(){type="out";$("ty-out").className="on";$("ty-in").className="";setCats()};
 $("ty-in").onclick=function(){type="in";$("ty-in").className="on";$("ty-out").className="";setCats()};
@@ -514,7 +522,7 @@ function render3(){
  var m=S.tx.filter(function(t){return t.date.slice(0,7)===cur&&(fl==="all"||t.type===fl)}),o=0,i=0;
  m.forEach(function(t){if(t.type==="out")o+=t.amt;else i+=t.amt});
  $("lsum").textContent=m.length+" giao dịch · Chi "+money(o)+" · Thu "+money(i);
- $("welcome").innerHTML=S.tx.length?"":'<div class="welcome"><b>Chào mừng!</b><div class="small">Bấm nút ➕ ở giữa để ghi khoản đầu tiên. Chọn ảnh hóa đơn, app tự đọc rồi để bạn kiểm tra trước khi lưu.</div></div>';
+ $("welcome").innerHTML=S.tx.length?"":'<div class="welcome"><b>Chào mừng!</b><div class="small">Chụp bill, app tự điền số tiền và ngày để mày kiểm tra.</div><button type="button" class="welcome-action" data-open-add>＋ Thêm giao dịch</button></div>';
  $("hgoals").innerHTML=S.goals.length?S.goals.slice(0,3).map(function(g){var p=Math.min(100,Math.round(g.saved/g.target*100));return'<div class="cat"><div class="t"><span>🎯 '+esc(g.name)+'</span><b>'+p+'%</b></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="small">'+money(g.saved)+' / '+money(g.target)+'</div></div>'}).join(""):'<p class="empty">Chưa có mục tiêu. Tạo ở tab Kế hoạch.</p>';
  var ph=0,phBytes=0,phUnknown=0,kb=Math.round(JSON.stringify(S).length/1024);
  var cloudPhotos=0;S.tx.forEach(function(t){if(t.file||t.img||t.pid||t.remotePhoto){ph++;if(t.remotePhoto)cloudPhotos++;if(t.pbytes>0)phBytes+=t.pbytes;else phUnknown++}});
