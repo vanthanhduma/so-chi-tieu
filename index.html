@@ -405,7 +405,7 @@ function inferCat(text){
 }
 function parseReceipt(text){
  var lines=String(text||"").split(/\n+/).map(function(l){return l.trim()}).filter(Boolean),folded=lines.map(receiptFold),total=/\b(?:tong(?: cong| tien| thanh toan)?|thanh tien|thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|total|can tra|so tien(?: giao dich| chuyen| thanh toan)?|amount|transfer amount|transaction amount|tien chuyen|tien giao dich|giao dich thanh cong|chuyen(?: khoan| tien)? thanh cong|thanh toan thanh cong|nhan tien thanh cong|da chuyen(?: tien| khoan)?|da rut(?: tien)?|rut tien thanh cong|vua nhan(?: duoc)? tien|nhan(?: duoc)? tien|tien den|tien vao(?: tai khoan)?|giao dich den|ghi co|incoming transfer|transaction successful|transfer successful)\b/i;
- var blocked=/hotline|phone|dien thoai|so hoa don|so don|tham chieu|invoice|order|ma don|ma hoa don|ma giao dich|so the|so tai khoan|tai khoan|account|\bstk\b|reference|hinh thuc|phuong thuc|noi dung|ten nguoi|ngan hang|\bphi\b|thoi gian|\bdate\b|\btime\b|ngay giao dich|gio giao dich/i;
+ var blocked=/hotline|phone|dien thoai|so hoa don|so don|so du|balance|tham chieu|invoice|order|ma don|ma hoa don|ma giao dich|so the|so tai khoan|tai khoan|account|\bstk\b|reference|hinh thuc|phuong thuc|noi dung|ten nguoi|ngan hang|\bphi\b|thoi gian|\bdate\b|\btime\b|ngay giao dich|gio giao dich/i;
  var strong=/tong cong|tong tien|tong thanh toan|thanh tien|phai tra|khach tra|da thanh toan|amount due|grand total|transfer amount|transaction amount|giao dich thanh cong|chuyen(?: khoan| tien)? thanh cong|thanh toan thanh cong|nhan tien thanh cong|da chuyen(?: tien| khoan)?|da rut(?: tien)?|rut tien thanh cong|incoming transfer|transaction successful|transfer successful/i;
  var explicit=/\b(?:tong|thanh tien|so tien|phai tra|khach tra|amount|total|transfer amount|transaction amount)\b/i,candidates=[],i,j,a,score,amt=0,lm,bm;
  for(i=0;i<lines.length;i++){
@@ -419,8 +419,12 @@ function parseReceipt(text){
  }
  if(candidates.length){candidates.sort(function(x,y){return y.score-x.score||y.index-x.index});amt=candidates[0].amount}
  else{
-  var all=[];for(i=0;i<lines.length;i++)if(!blocked.test(folded[i])&&!/ngay|date|gio|time/i.test(folded[i]))all=all.concat(receiptAmounts(lines[i]));
-  if(all.length===1)amt=all[0]
+  var all=[],signed=[],signedRe=/(?:^|\s)[−-]\s*(?:\d{1,3}(?:[., ]\d{3})+|\d{4,})(?:\s*(?:đ|₫|vnd|vnđ|d))?(?=$|\s|[.,;])/gi,sm;
+  for(i=0;i<lines.length;i++)if(!blocked.test(folded[i])&&!/ngay|date|gio|time/i.test(folded[i])){
+   signedRe.lastIndex=0;if(signedRe.test(lines[i])){var sa=receiptAmounts(lines[i]);if(sa.length)signed.push(sa[0])}
+   all=all.concat(receiptAmounts(lines[i]))
+  }
+  if(signed.length===1)amt=signed[0];else if(!signed.length&&all.length===1)amt=all[0]
  }
  var note="";for(i=0;i<lines.length;i++)if(/[A-Za-zÀ-ỹ]{3,}/.test(lines[i])&&!total.test(folded[i])&&!blocked.test(folded[i])&&!receiptDate(lines[i])){note=lines[i].slice(0,60);break}
  return{amount:amt,date:receiptDate(text),cat:inferCat(text),note:note,type:inferType(text)}
