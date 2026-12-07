@@ -392,20 +392,21 @@ function receiptAmounts(line){
  while((m=re.exec(clean))){var raw=m[0].replace(/\s*(?:đ|₫|vnd|vnđ)\s*/gi,"").trim(),dec=raw.match(/^(.+)[.,](\d{2})$/);if(dec)raw=dec[1];var n=toNum(raw);if(n>=1&&n<=10000000000)out.push(n)}return out
 }
 function receiptFold(s){var x=String(s||"").replace(/[\u200b-\u200f\ufeff]/g," ").toLowerCase().replace(/[đ]/g,"d");try{x=x.normalize("NFD")}catch(e){}return x.replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+function receiptAmountAfterSuccess(line){var s=String(line||""),m=/giao\s*d[ịi]ch\s*th[àa]nh\s*c[ôo]ng|transaction\s*successful|transfer\s*successful/i.exec(s);if(!m)return[];var tail=s.slice(m.index+m[0].length),stop=/(?:t[àa]i\s*kho[ảa]n|t[eê]n\s*ng[ưu][ơo]i|ng[âa]n\s*h[àa]ng|n[ộo]i\s*dung|ph[íi]\s*chuy[eê]n|h[ìi]nh\s*th[ưu]c|m[ãa]\s*giao\s*d[ịi]ch|th[ờo]i\s*gian|date|time|l[ưu]u\s*m[ẫa]u)/i.exec(tail);if(stop)tail=tail.slice(0,stop.index);return receiptAmounts(tail)}
 function inferCat(text){
  var all=String(text||"").toLowerCase(),map=[["Ăn uống",/qu[áa]n|c[àa]\s*ph[êe]|cafe|coffee|nh[àa]\s*h[àa]ng|ph[ởo]|c[ơo]m|b[úu]n|tr[àa]\s*s[ữu]a|food|restaurant|pizza|burger/],["Đi lại",/grab|be\s|xanh\s*sm|taxi|xăng|petrol|b[ãa]i\s*xe|v[ée]\s*xe|gojek|g[ửu]i\s*xe/],["Sức khỏe",/nh[àa]\s*thu[ốo]c|pharmacy|b[ệe]nh\s*vi[ệe]n|ph[òo]ng\s*kh[áa]m|long\s*ch[âa]u|pharmacity/],["Nhà cửa",/ti[ềe]n\s*(đi[ệe]n|n[ưu][ớo]c)|internet|wifi|ch[ưu]ng\s*c[ưu]|ti[ềe]n\s*nh[àa]/],["Giải trí",/cinema|cgv|lotte|galaxy|karaoke|game|phim/],["Mua sắm",/si[êe]u\s*th[ịi]|mart|store|shop|winmart|co\.?op|bach\s*hoa|b[áa]ch\s*h[óo]a/]];
  for(var i=0;i<map.length;i++)if(map[i][1].test(all))return map[i][0];return "Khác"
 }
 function parseReceipt(text){
- var lines=String(text||"").split(/\n+/).map(function(l){return l.trim()}).filter(Boolean),folded=lines.map(receiptFold),total=/\b(?:tong(?: cong| tien| thanh toan)?|thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|total|can tra|so tien(?: giao dich| chuyen| thanh toan)?|amount|transfer amount|transaction amount|tien chuyen|tien giao dich)\b/i;
- var blocked=/hotline|phone|dien thoai|so hoa don|so don|tham chieu|invoice|order|ma don|ma hoa don|ma giao dich|so the|so tai khoan|tai khoan|account|\bstk\b|reference|hinh thuc|phuong thuc|\bdate\b|\btime\b|ngay giao dich|gio giao dich/i;
- var strong=/tong cong|tong tien|tong thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|transfer amount|transaction amount/i;
+ var lines=String(text||"").split(/\n+/).map(function(l){return l.trim()}).filter(Boolean),folded=lines.map(receiptFold),total=/\b(?:tong(?: cong| tien| thanh toan)?|thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|total|can tra|so tien(?: giao dich| chuyen| thanh toan)?|amount|transfer amount|transaction amount|tien chuyen|tien giao dich|giao dich thanh cong)\b/i;
+ var blocked=/hotline|phone|dien thoai|so hoa don|so don|tham chieu|invoice|order|ma don|ma hoa don|ma giao dich|so the|so tai khoan|tai khoan|account|\bstk\b|reference|hinh thuc|phuong thuc|noi dung|thoi gian|\bdate\b|\btime\b|ngay giao dich|gio giao dich/i;
+ var strong=/tong cong|tong tien|tong thanh toan|phai tra|khach tra|da thanh toan|amount due|grand total|transfer amount|transaction amount|giao dich thanh cong|transaction successful|transfer successful/i;
  var candidates=[],i,j,a,score,amt=0;
  for(i=0;i<lines.length;i++)if(total.test(folded[i])&&!blocked.test(folded[i])){
   score=strong.test(folded[i])?6:4;
   for(j=i;j<Math.min(lines.length,i+3);j++){
    if(j>i&&blocked.test(folded[j]))break;
-   a=receiptAmounts(lines[j]);if(!a.length)continue;
+   a=j===i&&/giao dich thanh cong/.test(folded[i])?receiptAmountAfterSuccess(lines[j]):receiptAmounts(lines[j]);if(!a.length)continue;
    candidates.push({amount:j===i&&strong.test(folded[i])?a[a.length-1]:a[0],score:score-(j-i),index:i});break
   }
  }
